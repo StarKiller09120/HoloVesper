@@ -14,8 +14,24 @@ const icons={
 };
 function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`}
 document.querySelectorAll('i').forEach(el=>el.innerHTML=icon(el.dataset.icon));
-$('#help').innerHTML=icon('help');
-$('#help').onclick=()=>$('dialog').showModal();
+const help=$('#help'),links=$('#project-links');
+function showLinks(open){
+ links.hidden=!open;
+ help.setAttribute('aria-expanded',String(open));
+}
+help.onclick=()=>showLinks(links.hidden);
+$('#guide').onclick=()=>$('#instructions').showModal();
+function dismissLinks(e){
+ if(!links.hidden&&!links.contains(e.target)&&!help.contains(e.target))showLinks(false);
+}
+document.addEventListener('click',dismissLinks);
+document.addEventListener('focusin',dismissLinks);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!links.hidden){
+  showLinks(false);
+  help.focus();
+ }
+});
 const pages={
  translator:['Translator','language','Aurebesh Translator','Translate English into Aurebesh and see how each symbol fits together.'],
  dictionary:['Dictionary','book','Aurebesh Dictionary',`Search ${words.length.toLocaleString('en-US')} English words or try a custom spelling. Select a word to explore its symbols.`],
@@ -23,14 +39,30 @@ const pages={
  practice:['Practice','cap','Practice Aurebesh','Learn the 26 letters and eight digraphs with flashcards and quizzes.']
 };
 $('nav').innerHTML=Object.entries(pages).map(([id,[label,i]])=>`<a href="#${id}"><i>${icon(i)}</i>${label}</a>`).join('');
-document.querySelectorAll('nav a,.brand').forEach(a=>a.onclick=e=>{
+Object.assign(pages,{
+ about:[null,null,'About HoloVesper','An independent study tool for reading and writing Aurebesh.'],
+ privacy:[null,null,'Privacy policy','Last updated December 17, 2026'],
+ contact:[null,null,'Contact','Share feedback with the project on GitHub.'],
+ brand:[null,null,'Brand kit','Icons, colors and a short guide for featuring HoloVesper.'],
+ credits:[null,null,'Copyright & credits','The people and resources behind HoloVesper.']
+});
+document.querySelectorAll('nav a,.brand,.project-links a,.info a[href^="#"]').forEach(a=>a.onclick=e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey)return;
  e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash);route();
 });
 function route(){
+ if(!links.hidden){
+  showLinks(false);
+  help.focus({preventScroll:true});
+ }
  const id=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'translator';
  document.querySelectorAll('section').forEach(el=>el.hidden=el.id!==id);
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));
+ document.querySelectorAll('nav a,.project-links a').forEach(a=>{
+  const active=a.hash==='#'+id;
+  a.classList.toggle('active',active);
+  if(active)a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current');
+ });
  $('h1').textContent=pages[id][2];
  document.title=pages[id][2]+' · HoloVesper (Unofficial)';
  $('#sub').textContent=pages[id][3];
