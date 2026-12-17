@@ -1,0 +1,8 @@
+.DS_Store
+*.zip
+/*.png
+/icons/themes/*-1024.png
+/planets/salt.jpg
+/previews/salt.jpg
+/scenes/
+/tools/

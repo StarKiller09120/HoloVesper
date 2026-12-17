@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HoloScript · Unofficial Aurebesh study tool</title>
+<meta name="description" content="An independent fan-made tool for practicing Aurebesh. Translate English, look up words and learn symbols with flashcards and quizzes.">
+<meta name="author" content="Trent Eastlick">
+<link rel="icon" href="icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/touch.png">
+<meta name="apple-mobile-web-app-title" content="HoloScript">
+<link rel="stylesheet" href="style.css">
+<script defer src="glyphs.js"></script><script defer src="words.js"></script><script defer src="worlds.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<header><div class="wrap top">
+<a class="brand" href="#translator"><img src="icons/touch.png" width="42" height="42" alt="">HOLOSCRIPT</a>
+<nav></nav>
+<button id="themes" aria-label="Choose theme" title="Choose theme" aria-haspopup="dialog"><i data-icon="palette"></i><span>Theme</span></button>
+<button id="help" title="How to write Aurebesh" aria-label="How to write Aurebesh"></button>
+</div></header>
+<main class="wrap">
+<div class="intro"><div class="eyebrow">Unofficial fan project</div><h1></h1><p id="sub"></p></div>
+<section id="translator">
+<div class="panels">
+<article><div class="bar"><h2><i data-icon="language"></i>English</h2><button id="clear" title="Clear text" aria-label="Clear text"><i data-icon="close"></i></button></div>
+<textarea id="source" maxlength="1000" spellcheck="false" aria-label="English text" placeholder="Type a word or sentence…">Through the stars.</textarea>
+<div class="bottom"><span id="count"></span><button id="paste"><i data-icon="paste"></i>Paste</button></div></article>
+<div class="direction"><i data-icon="arrow"></i></div>
+<article class="result"><div class="bar"><h2><span id="aurek"></span>Aurebesh</h2><label>Digraphs<input type="checkbox" id="pairs" checked><span class="switch"></span></label></div>
+<div id="output" aria-live="polite"></div>
+<div class="bottom"><span id="total"></span><div class="actions"><button id="save" aria-label="Download PNG" title="Download PNG"><i data-icon="download"></i></button><button class="primary" id="copy"><i data-icon="copy"></i>Copy image</button></div></div></article>
+</div>
+<article class="details"><div class="bar"><h2><i data-icon="grid"></i>Symbol breakdown</h2><span id="legend">Digraph</span></div>
+<div id="tiles"></div><div class="tip"><i data-icon="info"></i><span id="hint"></span></div></article>
+</section>
+<section id="dictionary" hidden><article><input type="search" id="search" placeholder="Search English words or enter a name…" aria-label="Search English"><div id="matches"></div><button id="more">Show more</button></article></section>
+<section id="alphabet" hidden></section>
+<section id="practice" hidden><article><div id="modes"></div><div id="exercise"></div></article></section>
+</main>
+<footer class="wrap">
+<div>Designed and created by <strong>Trent Eastlick</strong></div>
+<small>Independent fan project. Unaffiliated with and unendorsed by Lucasfilm or Disney.</small>
+</footer>
+<dialog><div class="bar"><h2>Writing in Aurebesh</h2><button onclick="this.closest('dialog').close()" aria-label="Close"><i data-icon="close"></i></button></div>
+<p>Keep English spelling, word order and spaces. Replace each letter with its symbol. Uppercase and lowercase use the same shape here.</p>
+<p>With digraphs on, read left to right and combine CH, AE, EO, KH, NG, OO, SH and TH within words. For example, “thing” becomes TH · I · NG. Write the three symbols without the dots.</p>
+<p>Tap any symbol in the breakdown or alphabet to learn its name. Copy or download an image to share your writing. Characters outside the chart stay as typed.</p>
+<small>Based on Dan Hague’s Galactic Basic chart using Davide Canavero’s Aure-Besh. English words from the FreeBSD web2 list.</small></dialog>
+<dialog id="picker" aria-labelledby="theme-title">
+<div class="bar"><h2 id="theme-title">Choose a theme <small id="themeCount" aria-live="polite"></small></h2><button aria-label="Close" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
+<div class="world-tools">
+<input type="search" id="worldSearch" placeholder="Search worlds or themes…" aria-label="Search worlds or themes" autocomplete="off">
+<select id="worldGroup" aria-label="Theme collection">
+<option value="all">All themes</option><option value="sequel">Sequel trilogy</option><option value="new">New worlds</option><option value="classic">Original 16</option><option value="az">Worlds A–Z</option>
+</select>
+<button id="surprise">Surprise me</button>
+</div>
+<div class="options"></div>
+<div id="no-worlds" hidden>No matching themes. <button id="resetWorlds">Show all themes</button></div></dialog>
+<div id="toast" role="status"></div>
+</body></html>

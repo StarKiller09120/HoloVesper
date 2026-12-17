@@ -1,0 +1,315 @@
+const $=q=>document.querySelector(q);
+const icons={
+ palette:'M12 2a10 10 0 1 0 0 20c4 0-2-6 4-6h2c7 0 4-14-6-14ZM7 11h.3M10 7h.3M15 7h.3M18 11h.3',
+ language:'M3 5h12M9 2v3M13 5Q11 14 3 17M6 9q2 4 6 6M13 21l4-11 4 11m-7-3h6',
+ book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ cap:'M1 9l11-5 11 5-11 5zM5 11v6q7 5 14 0v-6M22 10v7',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01',
+ close:'M6 6l12 12M18 6 6 18',arrow:'M3 12h18m-7-7 7 7-7 7',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7h.01',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+ copy:'M9 9h12v12H9zM5 15H3V3h12v2',
+ paste:'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h4'
+};
+function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`}
+document.querySelectorAll('i').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+$('#help').innerHTML=icon('help');
+$('#help').onclick=()=>$('dialog').showModal();
+const pages={
+ translator:['Translator','language','Aurebesh Translator','Translate English into Aurebesh and see how each symbol fits together.'],
+ dictionary:['Dictionary','book','Aurebesh Dictionary',`Search ${words.length.toLocaleString('en-US')} English words or try a custom spelling. Select a word to explore its symbols.`],
+ alphabet:['Alphabet','grid','Aurebesh Alphabet','Explore the letters, digraphs, numbers and punctuation. Select a symbol to try it.'],
+ practice:['Practice','cap','Practice Aurebesh','Learn the 26 letters and eight digraphs with flashcards and quizzes.']
+};
+$('nav').innerHTML=Object.entries(pages).map(([id,[label,i]])=>`<a href="#${id}"><i>${icon(i)}</i>${label}</a>`).join('');
+document.querySelectorAll('nav a,.brand').forEach(a=>a.onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+ e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash);route();
+});
+function route(){
+ const id=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'translator';
+ document.querySelectorAll('section').forEach(el=>el.hidden=el.id!==id);
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));
+ $('h1').textContent=pages[id][2];
+ document.title=pages[id][2]+' · HoloScript (Unofficial)';
+ $('#sub').textContent=pages[id][3];
+ if(id==='dictionary') lookup();
+ scrollTo(0,0);
+}
+const picker=$('#picker');
+// Saved key, title, inspiration, space, accent and export background.
+const themes=[
+ ["orbit", "Deep Orbit", "Default", "#050913", "#66dfff", "#0a1525"],
+ ["ice", "Glacier Peaks", "Hoth", "#05101a", "#8ef3ff", "#123143"],
+ ["dunes", "Twin Dunes", "Tatooine", "#140d0b", "#ffc27c", "#341e18"],
+ ["city", "Neon Skyline", "Coruscant", "#0e091a", "#efacff", "#271939"],
+ ["lava", "Molten Rift", "Mustafar", "#130709", "#ff9675", "#331517"],
+ ["forest", "Forest Moon", "Endor", "#06120f", "#90efb0", "#112d24"],
+ ["cloud", "Cloud Sea", "Bespin", "#160e17", "#ffc1ac", "#35212c"],
+ ["storm", "Storm Tide", "Kamino", "#060f1a", "#a3cfff", "#142639"],
+ ["crystal", "Crystal Vale", "Ilum", "#0c0a1d", "#c4b0ff", "#231d40"],
+ ["lake", "Lake Country", "Naboo", "#051119", "#78f5dd", "#0e2b30"],
+ ["jungle", "Canopy", "Kashyyyk", "#0d1209", "#c8f68c", "#202e19"],
+ ["reef", "Island Chain", "Scarif", "#03151a", "#70f9ff", "#0b313a"],
+ ["bloom", "Wild Bloom", "Felucia", "#140a20", "#ff9bed", "#331933"],
+ ["mesa", "Rust Mesa", "Geonosis", "#150c08", "#ffa370", "#311b11"],
+ ["giant", "Amber Giant", "Yavin", "#120d09", "#ffda8e", "#302413"],
+ ["night", "Shadow Moon", "Dathomir", "#150812", "#ff94ce", "#311329"]
+];
+const initialCount=themes.length;
+themes.push(...extraWorlds);
+const searchWorlds=$('#worldSearch'),collection=$('#worldGroup'),grid=$('.options');
+const normalizeName=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
+function themeIcon(id,size){
+ if(id==='orbit')return size===64?'icons/favicon.png':'icons/touch.png';
+ return 'icons/themes/'+id+'-'+size+'.png';
+}
+const choices=themes.map(([id,title,world,base,accent,paper])=>{
+ const button=document.createElement('button');
+ button.dataset.choice=id;
+ button.dataset.search=normalizeName(world+' '+title);
+ if(id==='cantonica')button.dataset.search+='cantobight';
+ if(id==='starkillerbase')button.dataset.search+='ilum';
+ button.style.setProperty('--preview','url(previews/'+(id==='orbit'?'sky':id)+'.jpg)');
+ const scene=id==='orbit'?'url(sky.jpg)':'url(planets/'+id+'.jpg)';
+ for(const [name,value] of Object.entries({scene,base,accent,paper})){
+  button.style.setProperty('--'+name,value);
+ }
+ button.innerHTML='<span><img loading="lazy" src="'+themeIcon(id,180)+'" alt="" width="44" height="44"></span><b>'+title+'</b><small>'+(id==='orbit'?world:'Inspired by '+world)+'</small>';
+ grid.append(button);
+ return button;
+});
+function setTheme(theme){
+ const selected=choices.find(el=>el.dataset.choice===theme)||choices[0];
+ theme=selected.dataset.choice;
+ for(const key of ['--scene','--base','--accent','--paper']){
+  document.documentElement.style.setProperty(key,selected.style.getPropertyValue(key));
+ }
+ document.documentElement.dataset.theme=theme;
+ $('.brand img').src=themeIcon(theme,180);
+ $('link[rel="icon"]').href=themeIcon(theme,64);
+ $('link[rel="apple-touch-icon"]').href=themeIcon(theme,180);
+ choices.forEach(el=>el.setAttribute('aria-pressed',el.dataset.choice===theme));
+}
+let saved;
+try{saved=localStorage.getItem('holoscript.theme') || localStorage.getItem('glyphdesk.theme')}catch{}
+setTheme(saved==='salt'?'crait':saved);
+function filterWorlds(){
+ const q=normalizeName(searchWorlds.value),group=collection.value;
+ let count=0;
+ choices.forEach((button,index)=>{
+  const allowed=group==='sequel'?themes[index][11]==='sequel':group==='new'?index>=initialCount:group==='classic'?index<initialCount:true;
+  button.hidden=!allowed || !button.dataset.search.includes(q);
+  if(!button.hidden)count++;
+ });
+ $('#themeCount').textContent=count===themes.length?String(count):count+' / '+themes.length;
+ $('#no-worlds').hidden=count!==0;
+ grid.hidden=count===0;
+ $('#surprise').disabled=count<2;
+ grid.scrollTop=0;
+}
+function orderWorlds(){
+ const list=[...choices];
+ if(collection.value==='az')list.sort((a,b)=>a.querySelector('small').textContent.localeCompare(b.querySelector('small').textContent));
+ grid.replaceChildren(...list);
+ filterWorlds();
+}
+function resetWorlds(){
+ searchWorlds.value='';
+ collection.value='all';
+ orderWorlds();
+}
+searchWorlds.oninput=filterWorlds;
+searchWorlds.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.isComposing){
+  e.preventDefault();
+  grid.querySelector('button:not([hidden])')?.click();
+ }
+};
+collection.onchange=orderWorlds;
+$('#resetWorlds').onclick=()=>{resetWorlds();searchWorlds.focus()};
+$('#surprise').onclick=()=>{
+ const pool=choices.filter(b=>!b.hidden&&b.getAttribute('aria-pressed')!=='true');
+ if(pool.length)pool[Math.floor(Math.random()*pool.length)].click();
+};
+$('#themes').onclick=()=>{
+ resetWorlds();
+ picker.showModal();
+ const selected=picker.querySelector('[aria-pressed=true]');
+ selected.focus({preventScroll:true});
+ selected.scrollIntoView({block:'nearest'});
+};
+for(const el of choices)el.onclick=()=>{
+ setTheme(el.dataset.choice);
+ try{localStorage.setItem('holoscript.theme',el.dataset.choice)}catch{notify('Theme applied for this visit.')}
+ picker.close();
+ sky();
+};
+function sky(){
+ const canvas=$('#stars'),ctx=canvas.getContext('2d'),w=innerWidth,h=innerHeight;
+ canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2);
+ let seed=19;
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ const alternate=document.documentElement.dataset.theme!=='orbit';
+ const width=w<=780?(alternate?800:900):Math.max(1150,alternate?Math.min(1650,w):w);
+ const left=w<=780?(alternate?w-568:(w-width)*.42):(w-width)/2;
+ const top=w<=780?(alternate?93:78):0;
+ for(let i=0;i<w*h/1250;i++){
+  const x=rand()*w,y=rand()*h,r=rand()**4*1+.28;
+  const sx=(x-left)*1440/width,sy=(y-top)*1440/width;
+  if(sy<440&&Math.hypot(sx-1490,sy-1207)<1120)continue;
+  ctx.fillStyle='rgba(196,222,255,'+(.12+rand()*.7)+')';
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  if(r>1.25){ctx.fillRect(x-4,y-.25,8,.5);ctx.fillRect(x-.25,y-4,.5,8)}
+ }
+}
+sky();addEventListener('resize',sky);
+const source=$('#source'),pairs=$('#pairs');
+function tokenize(value,combine=pairs.checked){
+ const chars=Array.from(value.replace(/[a-z]/g,x=>x.toUpperCase()).replace(/[‘’]/g,"'").replace(/[“”]/g,'"'));
+ const result=[];
+ for(let i=0;i<chars.length;i++){
+  const pair=chars[i]+chars[i+1];
+  if(combine&&letters.includes(pair)){result.push(pair);i++}
+  else result.push(chars[i]);
+ }
+ return result;
+}
+function escapeText(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function symbol(key){
+ const g=glyphs[key];
+ if(!g)return escapeText(key);
+ return `<svg class="glyph" aria-label="${escapeText(key)}" role="img" viewBox="0 0 ${g[1]} 20"><path fill="currentColor" fill-rule="evenodd" d="${g[2]}"/></svg>`;
+}
+$('#aurek').innerHTML=symbol('A');
+function writing(value,combine){
+ return value.split(/(\s+)/).map(w=>w.trim()?'<span class="script">'+tokenize(w,combine).map(symbol).join('')+'</span>':w).join('');
+}
+function tile(k,chart=false){
+ const name=glyphs[k]?.[0]||k;
+ return `<button class="tile ${letters.includes(k)&&k.length===2?'pair':''}" data-key="${escapeText(k)}" title="${escapeText(name)}">${symbol(k)}<span>${escapeText(k)}</span>${chart&&name!==k?'<small>'+name+'</small>':''}</button>`;
+}
+function translate(){
+ const value=source.value,keys=tokenize(value).filter(x=>x.trim());
+ $('#count').textContent=value.length+' / 1,000';
+ $('#total').textContent=keys.length+(keys.length===1?' symbol':' symbols');
+ $('#output').innerHTML=writing(value);
+ $('#tiles').innerHTML=value.trim().split(/\s+/).filter(Boolean).map(w=>'<div class="cluster">'+tokenize(w).map(k=>tile(k)).join('')+'</div>').join('');
+ $('#hint').innerHTML=pairs.checked?'Digraphs combine two letters into one symbol, like <b>TH</b> in “the” or <b>OO</b> in “moon.”':'Digraphs are off. Each letter gets its own symbol.';
+ $('#legend').hidden=!pairs.checked;
+ $('#clear').disabled=!value;
+ $('#save').disabled=$('#copy').disabled=!keys.length;
+}
+$('#tiles').onclick=e=>{
+ const el=e.target.closest('button');if(!el)return;
+ $('#tiles .selected')?.classList.remove('selected');el.classList.add('selected');
+ const k=el.dataset.key;
+ $('#hint').textContent=glyphs[k]?k+' — '+glyphs[k][0]+(k.length===2?' combines two letters in one symbol.':''):'This character stays as typed.';
+};
+function openText(value){
+ source.value=value.slice(0,1000);translate();location.hash='translator';scrollTo(0,0);
+}
+source.oninput=pairs.onchange=translate;
+$('#clear').onclick=()=>{source.value='';translate();source.focus()};
+let timer;
+function notify(msg){clearTimeout(timer);$('#toast').textContent=msg;timer=setTimeout(()=>$('#toast').textContent='',3200)}
+$('#paste').onclick=async()=>{
+ source.focus();
+ try{source.setRangeText(await navigator.clipboard.readText().then(s=>s.slice(0,1000-source.value.length+source.selectionEnd-source.selectionStart)),source.selectionStart,source.selectionEnd,'end');translate()}
+ catch{notify('Use ⌘V or Ctrl+V to paste into English.')}
+};
+function png(){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const width=k=>glyphs[k]?glyphs[k][1]+5:22;
+ let x=0,y=0,max=0;
+ const marks=[];
+ for(const part of source.value.split(/(\s)/)){
+  const keys=tokenize(part),length=keys.reduce((s,k)=>s+width(k),0);
+  if(x&&x+length>760&&part.trim()){x=0;y+=42}
+  for(const k of keys){
+   if(k==='\n'||x+width(k)>760){x=0;y+=42}
+   if(k==='\n')continue;
+   marks.push([k,x,y]);x+=width(k);max=Math.max(max,x);
+  }
+ }
+ const scale=Math.min(3,15800/(y+70),Math.sqrt(15000000/((max+48)*(y+70))));
+ canvas.width=Math.ceil((max+48)*scale);canvas.height=Math.ceil((y+70)*scale);
+ ctx.scale(scale,scale);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--paper');ctx.fillRect(0,0,max+48,y+70);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent');ctx.font='20px sans-serif';
+ for(const [k,x,y] of marks){
+  ctx.save();ctx.translate(x+24,y+24);
+  if(glyphs[k])ctx.fill(new Path2D(glyphs[k][2]),'evenodd');else ctx.fillText(k,0,20);
+  ctx.restore();
+ }
+ return new Promise(resolve=>canvas.toBlob(resolve));
+}
+$('#save').onclick=async()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(await png());a.download='aurebesh.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$('#copy').onclick=async()=>{
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':png()})]);notify('Image copied')}
+ catch{notify('Clipboard unavailable. Use the download button to save a PNG.')}
+};
+let results,limit;
+function lookup(){
+ const q=$('#search').value.trim().toLowerCase();
+ results=q?[q,...words.filter(w=>w!==q&&w.startsWith(q))]:['bathroom','childhood','earth','everything','school','thinking',...words.filter(w=>!['bathroom','childhood','earth','everything','school','thinking'].includes(w))];
+ limit=0;$('#matches').replaceChildren();more();
+}
+function more(){
+ for(const w of results.slice(limit,limit+30)){
+  const row=document.createElement('button');row.className='row';
+  const keys=tokenize(w);
+  row.innerHTML=`<span>${escapeText(w)}<small>${keys.map(escapeText).join(' · ')}</small></span><span class="writing">${writing(w)}</span>${icon('arrow')}`;
+  row.onclick=()=>openText(w);$('#matches').append(row);
+ }
+ limit+=30;$('#more').hidden=limit>=results.length;
+}
+$('#search').maxLength=80;$('#search').oninput=lookup;$('#more').onclick=more;
+$('#search').onkeydown=e=>{if(e.key==='Enter')$('#matches button')?.click()};
+for(const [name,keys] of [['Letters',letters.slice(0,26)],['Digraphs',letters.slice(26)],['Numbers and punctuation',Object.keys(glyphs).filter(k=>!letters.includes(k))]]){
+ $('#alphabet').insertAdjacentHTML('beforeend',`<article><h2>${name}</h2><div class="chart">${keys.map(k=>tile(k,true)).join('')}</div></article>`);
+}
+$('#alphabet').onclick=e=>{
+ const k=e.target.closest('button')?.dataset.key;
+ if(k){if(k.length===2)pairs.checked=true;openText(k)}
+};
+function shuffle(list){
+ const a=[...list];
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+}
+const modes=['Flashcards','Reading','Writing'],exercise=$('#exercise');
+function practice(mode){
+ const deck=shuffle(letters);let index=0,score=0;
+ $('#modes').innerHTML=modes.map((m,i)=>`<button class="${mode===i?'active':''}">${m}</button>`).join('');
+ document.querySelectorAll('#modes button').forEach((b,i)=>b.onclick=()=>practice(i));
+ function next(){
+  if(index===deck.length){
+   exercise.innerHTML=`<h3>${mode?score+' / 34 correct':'All 34 flashcards complete'}</h3><button class="primary">Start again</button>`;
+   exercise.querySelector('button').onclick=()=>practice(mode);return;
+  }
+  const k=deck[index++];
+  exercise.innerHTML=`<small>${index} / 34 ${mode?' · '+score+' correct':''}</small><div class="prompt">${mode===2?k:symbol(k)}</div><div id="answer"></div><button class="primary" id="next">Next</button>`;
+  const answer=$('#answer'),go=$('#next');
+  go.onclick=next;
+  if(!mode){
+   go.textContent='Reveal answer';go.onclick=()=>{answer.textContent=k+' — '+glyphs[k][0];go.textContent='Next card';go.onclick=next};return;
+  }
+  go.hidden=true;answer.className='choices';
+  const choices=shuffle([k,...shuffle(letters.filter(x=>x!==k)).slice(0,3)]);
+  for(const choice of choices){
+   const btn=document.createElement('button');btn.innerHTML=mode===1?choice:symbol(choice);
+   btn.onclick=()=>{
+    if(choice===k)score++;else btn.className='wrong';
+    answer.children[choices.indexOf(k)].className='correct';
+    for(const option of answer.children)option.disabled=true;
+    answer.insertAdjacentHTML('afterend','<p>'+(choice===k?'Correct! ':'Answer — ')+k+' · '+glyphs[k][0]+'</p>');
+    go.hidden=false;
+   };
+   answer.append(btn);
+  }
+ }
+ next();
+}
+practice(0);translate();addEventListener('hashchange',route);route();
