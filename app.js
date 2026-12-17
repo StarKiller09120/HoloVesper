@@ -32,7 +32,7 @@ function route(){
  document.querySelectorAll('section').forEach(el=>el.hidden=el.id!==id);
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+id));
  $('h1').textContent=pages[id][2];
- document.title=pages[id][2]+' · HoloScript (Unofficial)';
+ document.title=pages[id][2]+' · HoloVesper (Unofficial)';
  $('#sub').textContent=pages[id][3];
  if(id==='dictionary') lookup();
  scrollTo(0,0);
@@ -40,7 +40,7 @@ function route(){
 const picker=$('#picker');
 // Saved key, title, inspiration, space, accent and export background.
 const themes=[
- ["orbit", "Deep Orbit", "Default", "#050913", "#66dfff", "#0a1525"],
+ ["orbit", "Deep Orbit", "Deep Orbit", "#050913", "#66dfff", "#0a1525"],
  ["ice", "Glacier Peaks", "Hoth", "#05101a", "#8ef3ff", "#123143"],
  ["dunes", "Twin Dunes", "Tatooine", "#140d0b", "#ffc27c", "#341e18"],
  ["city", "Neon Skyline", "Coruscant", "#0e091a", "#efacff", "#271939"],
@@ -59,60 +59,151 @@ const themes=[
 ];
 const initialCount=themes.length;
 themes.push(...extraWorlds);
-const searchWorlds=$('#worldSearch'),collection=$('#worldGroup'),grid=$('.options');
+const worldCount=themes.length;
+themes.push(
+ ['light','Light Side','','#040f20','#79deff','#0d294a'],
+ ['dark','Dark Side','','#12050e','#ff8594','#36101e'],
+ ['balanced','Balanced','','#090919','#c6a6ff','#21173b']
+);
+
+// Curated by story associations. Mixed histories and unclassified settings
+// are separate so a world never needs to appear in two dropdowns.
+const alignments={
+ light:new Set(`ice forest crystal lake jungle giant alderaan dagobah dantooine yavin4 lothal tython ryloth polismassa moncala sullust rugosa rishi maridun onderon shili pantora krownest bothawui chandrila ossus odessen ferrix jedha tanalorr bogano atollon lirasan pabu sorgan takodana dqar ahchto crait ajankloss hosnianprime ithor toprawa`.split(' ')),
+ dark:new Set(`lava night mesa korriban dromundkaas kessel umbara serenno zygerria vassek obadiah lolasayu nalhutta raxussecundus malachorv athiss ziost zakuul oricon nathema narkina5 eadu wobani nur vardos malachor peridea wayland eriadu corvus byss starkillerbase exegol`.split(' ')),
+ balanced:new Set(`dunes city cloud storm reef bloom mandalore utapau corellia narshaddaa batuu mygeeto catoneimoidia christophsis mortis rodia saleucami teth dxun scipio anaxes ordmantell iridonia concordia concorddawn kalevala manaan taris telosiv voss aldhani koboh zeffo bracca jabiim seatos garel nevarro ruusan jakku kefbir`.split(' '))
+};
+const groups={light:'Light Side',dark:'Dark Side',balanced:'Balanced',other:'Other worlds'};
+const searchWorlds=$('#worldSearch'),collection=$('#worldGroup'),grid=$('#groups');
 const normalizeName=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
+const folders={};
+for(const [key,label] of Object.entries(groups)){
+ const section=document.createElement('details');
+ section.name='worlds';
+ section.dataset.group=key;
+ section.innerHTML='<summary><b>'+label+(key==='other'?'':' planets')+'</b><small></small></summary><div class="options"></div>';
+ section.querySelector('summary').addEventListener('click',()=>{
+  requestAnimationFrame(()=>{
+   if(section.open){
+    grid.scrollTop+=section.getBoundingClientRect().top-grid.getBoundingClientRect().top-5;
+   }
+  });
+ });
+ grid.append(section);
+ folders[key]=section;
+}
 function themeIcon(id,size){
  if(id==='orbit')return size===64?'icons/favicon.png':'icons/touch.png';
  return 'icons/themes/'+id+'-'+size+'.png';
 }
-const choices=themes.map(([id,title,world,base,accent,paper])=>{
+const choices=themes.map(([id,title,world,base,accent,paper],index)=>{
+ const standalone=index>=worldCount;
  const button=document.createElement('button');
  button.dataset.choice=id;
  button.dataset.search=normalizeName(world+' '+title);
  if(id==='cantonica')button.dataset.search+='cantobight';
  if(id==='starkillerbase')button.dataset.search+='ilum';
- button.style.setProperty('--preview','url(previews/'+(id==='orbit'?'sky':id)+'.jpg)');
- const scene=id==='orbit'?'url(sky.jpg)':'url(planets/'+id+'.jpg)';
+ const scene=standalone?'none':id==='orbit'?'url(sky.jpg)':'url(planets/'+id+'.jpg)';
  for(const [name,value] of Object.entries({scene,base,accent,paper})){
   button.style.setProperty('--'+name,value);
  }
- button.innerHTML='<span><img loading="lazy" src="'+themeIcon(id,180)+'" alt="" width="44" height="44"></span><b>'+title+'</b><small>'+(id==='orbit'?world:'Inspired by '+world)+'</small>';
- grid.append(button);
+ const badge='<img loading="'+(standalone?'eager':'lazy')+'" src="'+themeIcon(id,180)+'" alt="" width="44" height="44">';
+ if(standalone){
+  button.innerHTML=badge+'<b>'+title+'</b>';
+  $('#sides').append(button);
+ }else{
+  const group=Object.keys(alignments).find(key=>alignments[key].has(id))||'other';
+  button.dataset.group=group;
+  button.dataset.world=world;
+  button.style.setProperty('--preview','url(previews/'+(id==='orbit'?'sky':id)+'.jpg)');
+  button.innerHTML='<span>'+badge+'</span><b>'+title+'</b><small>'+(id==='orbit'?'Original theme':'Inspired by '+world)+'</small>';
+  folders[group].querySelector('.options').append(button);
+ }
  return button;
 });
 function setTheme(theme){
- const selected=choices.find(el=>el.dataset.choice===theme)||choices[0];
+ const selected=choices.find(el=>el.dataset.choice===theme)||choices[worldCount+2];
  theme=selected.dataset.choice;
+ const root=document.documentElement;
  for(const key of ['--scene','--base','--accent','--paper']){
-  document.documentElement.style.setProperty(key,selected.style.getPropertyValue(key));
+  root.style.setProperty(key,selected.style.getPropertyValue(key));
  }
- document.documentElement.dataset.theme=theme;
+ root.dataset.theme=theme;
+ root.toggleAttribute('data-standalone',!selected.dataset.group);
  $('.brand img').src=themeIcon(theme,180);
  $('link[rel="icon"]').href=themeIcon(theme,64);
  $('link[rel="apple-touch-icon"]').href=themeIcon(theme,180);
- choices.forEach(el=>el.setAttribute('aria-pressed',el.dataset.choice===theme));
+ choices.forEach(el=>el.setAttribute('aria-pressed',el===selected));
+ for(const [key,folder] of Object.entries(folders)){
+  folder.classList.toggle('current',selected.dataset.group===key);
+ }
+ $('#themes').title='Current theme · '+selected.querySelector('b').textContent;
 }
 let saved;
-try{saved=localStorage.getItem('holoscript.theme') || localStorage.getItem('glyphdesk.theme')}catch{}
+try{saved=localStorage.getItem('holovesper.theme')||localStorage.getItem('holoscript.theme')||localStorage.getItem('glyphdesk.theme')}catch{}
 setTheme(saved==='salt'?'crait':saved);
+
+const planetGrid=$('#planetGrid');
+const browseTabs=[$('#byAlignment'),$('#allPlanets')];
+let allPlanets=false;
+for(const tab of browseTabs){
+ tab.onclick=()=>{
+  if(tab.getAttribute('aria-selected')==='true')return;
+  allPlanets=tab.id==='allPlanets';
+  for(const item of browseTabs){
+   item.tabIndex=item===tab?0:-1;
+   item.setAttribute('aria-selected',item===tab);
+  }
+  grid.hidden=allPlanets;
+  planetGrid.hidden=!allPlanets;
+  collection.querySelector('[value=az]').textContent=allPlanets?'Worlds A–Z':'A–Z by group';
+  collection.querySelector('[value=all]').textContent=allPlanets?'All worlds':'All themes';
+  orderWorlds();
+ };
+ tab.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const next=e.key==='Home'?0:e.key==='End'?1:1-browseTabs.indexOf(tab);
+  browseTabs[next].focus();
+  browseTabs[next].click();
+ };
+}
+
 function filterWorlds(){
+ const limit=allPlanets?worldCount:themes.length;
  const q=normalizeName(searchWorlds.value),group=collection.value;
+ const filtering=!!q||group!=='all';
  let count=0;
  choices.forEach((button,index)=>{
-  const allowed=group==='sequel'?themes[index][11]==='sequel':group==='new'?index>=initialCount:group==='classic'?index<initialCount:true;
-  button.hidden=!allowed || !button.dataset.search.includes(q);
+  const allowed=group==='sequel'?themes[index][11]==='sequel':
+   group==='new'?index>=initialCount&&index<worldCount:
+   group==='classic'?index<initialCount:true;
+  button.hidden=index>=limit||!allowed||!button.dataset.search.includes(q);
   if(!button.hidden)count++;
  });
- $('#themeCount').textContent=count===themes.length?String(count):count+' / '+themes.length;
+ $('#sides').hidden=!$('#sides button:not([hidden])');
+ $('#themeCount').textContent=count===limit?String(count):count+' / '+limit;
  $('#no-worlds').hidden=count!==0;
- grid.hidden=count===0;
- $('#surprise').disabled=count<2;
+ $('#surprise').disabled=!choices.some(b=>!b.hidden&&b.getAttribute('aria-pressed')!=='true');
+ for(const folder of Object.values(folders)){
+  const total=folder.querySelectorAll('button:not([hidden])').length;
+  folder.hidden=total===0;
+  folder.querySelector('small').textContent=total;
+  // Searches reveal matches across groups. Browsing opens just one group at a time.
+  if(filtering)folder.removeAttribute('name');
+  else folder.name='worlds';
+  folder.open=filtering&&total>0;
+ }
  grid.scrollTop=0;
+ planetGrid.scrollTop=0;
 }
 function orderWorlds(){
- const list=[...choices];
- if(collection.value==='az')list.sort((a,b)=>a.querySelector('small').textContent.localeCompare(b.querySelector('small').textContent));
- grid.replaceChildren(...list);
+ const list=choices.slice(0,worldCount);
+ if(collection.value==='az')list.sort((a,b)=>a.dataset.world.localeCompare(b.dataset.world));
+ if(allPlanets)planetGrid.replaceChildren(...list);
+ else for(const [key,folder] of Object.entries(folders)){
+  folder.querySelector('.options').replaceChildren(...list.filter(b=>b.dataset.group===key));
+ }
  filterWorlds();
 }
 function resetWorlds(){
@@ -124,7 +215,8 @@ searchWorlds.oninput=filterWorlds;
 searchWorlds.onkeydown=e=>{
  if(e.key==='Enter'&&!e.isComposing){
   e.preventDefault();
-  grid.querySelector('button:not([hidden])')?.click();
+  const exact=choices.find(b=>!b.hidden&&normalizeName(b.dataset.world||b.querySelector('b').textContent)===normalizeName(searchWorlds.value));
+  (exact||picker.querySelector('[data-choice]:not([hidden])'))?.click();
  }
 };
 collection.onchange=orderWorlds;
@@ -136,29 +228,67 @@ $('#surprise').onclick=()=>{
 $('#themes').onclick=()=>{
  resetWorlds();
  picker.showModal();
- const selected=picker.querySelector('[aria-pressed=true]');
- selected.focus({preventScroll:true});
- selected.scrollIntoView({block:'nearest'});
 };
 for(const el of choices)el.onclick=()=>{
  setTheme(el.dataset.choice);
- try{localStorage.setItem('holoscript.theme',el.dataset.choice)}catch{notify('Theme applied for this visit.')}
+ try{localStorage.setItem('holovesper.theme',el.dataset.choice)}catch{notify('Theme applied for this visit.')}
  picker.close();
  sky();
 };
+// Draw opposing arcs in the hero, with no planetary silhouette.
+function drawStreams(ctx,w,theme){
+ const colors={light:['#008cff','#8deaff'],dark:['#ff184e','#ff4629'],balanced:['#009bff','#f91950']};
+ const palette=colors[theme];
+ const mobile=w<=780;
+ ctx.save();
+ ctx.translate(w,mobile?218:201);
+ ctx.scale(Math.min(1.28,w/1380),mobile ? .55 : 1);
+ const blend=ctx.createLinearGradient(-715,0,10,0);
+ blend.addColorStop(0,'transparent');
+ blend.addColorStop(.23,palette[0]+'22');
+ blend.addColorStop(.47,palette[0]);
+ blend.addColorStop(.57,theme==='balanced'?'#b77aff':palette[1]);
+ blend.addColorStop(.72,palette[1]);
+ blend.addColorStop(1,palette[1]+'44');
+ ctx.globalCompositeOperation='lighter';
+ for(const sign of [-1,1]){
+  for(let i=-5;i<=40;i++){
+   const offset=Math.max(i,0);
+   ctx.beginPath();
+   ctx.moveTo(-725,sign*(76+offset));
+   ctx.bezierCurveTo(-515,sign*(120-offset*2.8),-440,sign*(-93+offset*4),-305,0);
+   ctx.bezierCurveTo(-150,sign*(100-offset*3.4),-98,sign*(17-offset*2),32,sign*(-92+offset*2));
+   ctx.strokeStyle=blend;
+   ctx.lineWidth=i<0?(-i)**2*3:1;
+   ctx.globalAlpha=(i<0 ? .12/(-i) : i===0 ? .94 : .2*Math.exp(-i/13))*(mobile ? .68 : 1);
+   ctx.stroke();
+  }
+ }
+ const glow=ctx.createRadialGradient(-305,0,0,-305,0,94);
+ glow.addColorStop(0,'white');
+ glow.addColorStop(.05,theme==='balanced'?'#dfadff':palette[0]);
+ glow.addColorStop(.28,theme==='balanced'?'#903cfc55':palette[0]+'55');
+ glow.addColorStop(1,'transparent');
+ ctx.fillStyle=glow;
+ ctx.globalAlpha=mobile ? .65 : 1;
+ ctx.fillRect(-399,-94,188,188);
+ ctx.restore();
+}
 function sky(){
  const canvas=$('#stars'),ctx=canvas.getContext('2d'),w=innerWidth,h=innerHeight;
  canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2);
  let seed=19;
  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
  const alternate=document.documentElement.dataset.theme!=='orbit';
+ const standalone=document.documentElement.hasAttribute('data-standalone');
+ if(standalone)drawStreams(ctx,w,document.documentElement.dataset.theme);
  const width=w<=780?(alternate?800:900):Math.max(1150,alternate?Math.min(1650,w):w);
  const left=w<=780?(alternate?w-568:(w-width)*.42):(w-width)/2;
  const top=w<=780?(alternate?93:78):0;
  for(let i=0;i<w*h/1250;i++){
   const x=rand()*w,y=rand()*h,r=rand()**4*1+.28;
   const sx=(x-left)*1440/width,sy=(y-top)*1440/width;
-  if(sy<440&&Math.hypot(sx-1490,sy-1207)<1120)continue;
+  if(!standalone&&sy<440&&Math.hypot(sx-1490,sy-1207)<1120)continue;
   ctx.fillStyle='rgba(196,222,255,'+(.12+rand()*.7)+')';
   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
   if(r>1.25){ctx.fillRect(x-4,y-.25,8,.5);ctx.fillRect(x-.25,y-4,.5,8)}

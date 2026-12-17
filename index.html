@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HoloScript · Unofficial Aurebesh study tool</title>
-<meta name="description" content="An independent fan-made tool for practicing Aurebesh. Translate English, look up words and learn symbols with flashcards and quizzes.">
+<title>HoloVesper · Unofficial Aurebesh study tool</title>
+<meta name="description" content="Knowledge beyond the divide. An independent fan-made tool for practicing Aurebesh. Translate English, look up words and learn symbols with flashcards and quizzes.">
 <meta name="author" content="Trent Eastlick">
-<link rel="icon" href="icons/favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/touch.png">
-<meta name="apple-mobile-web-app-title" content="HoloScript">
+<link rel="icon" href="icons/themes/balanced-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/themes/balanced-180.png">
+<meta name="apple-mobile-web-app-title" content="HoloVesper">
 <link rel="stylesheet" href="style.css">
 <script defer src="glyphs.js"></script><script defer src="words.js"></script><script defer src="worlds.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
 <header><div class="wrap top">
-<a class="brand" href="#translator"><img src="icons/touch.png" width="42" height="42" alt="">HOLOSCRIPT</a>
+<a class="brand" href="#translator"><img src="icons/themes/balanced-180.png" width="42" height="42" alt="">HOLOVESPER</a>
 <nav></nav>
 <button id="themes" aria-label="Choose theme" title="Choose theme" aria-haspopup="dialog"><i data-icon="palette"></i><span>Theme</span></button>
 <button id="help" title="How to write Aurebesh" aria-label="How to write Aurebesh"></button>
 </div></header>
 <main class="wrap">
-<div class="intro"><div class="eyebrow">Unofficial fan project</div><h1></h1><p id="sub"></p></div>
+<div class="intro"><div class="eyebrow">Knowledge beyond the divide</div><h1></h1><p id="sub"></p></div>
 <section id="translator">
 <div class="panels">
 <article><div class="bar"><h2><i data-icon="language"></i>English</h2><button id="clear" title="Clear text" aria-label="Clear text"><i data-icon="close"></i></button></div>
@@ -41,7 +41,7 @@
 </main>
 <footer class="wrap">
 <div>Designed and created by <strong>Trent Eastlick</strong></div>
-<small>Independent fan project. Unaffiliated with and unendorsed by Lucasfilm or Disney.</small>
+<small>Unofficial fan project. Unaffiliated with and unendorsed by Lucasfilm or Disney.</small>
 </footer>
 <dialog><div class="bar"><h2>Writing in Aurebesh</h2><button onclick="this.closest('dialog').close()" aria-label="Close"><i data-icon="close"></i></button></div>
 <p>Keep English spelling, word order and spaces. Replace each letter with its symbol. Uppercase and lowercase use the same shape here.</p>
@@ -50,14 +50,20 @@
 <small>Based on Dan Hague’s Galactic Basic chart using Davide Canavero’s Aure-Besh. English words from the FreeBSD web2 list.</small></dialog>
 <dialog id="picker" aria-labelledby="theme-title">
 <div class="bar"><h2 id="theme-title">Choose a theme <small id="themeCount" aria-live="polite"></small></h2><button aria-label="Close" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
+<div class="theme-tabs" role="tablist" aria-label="Browse themes">
+<button role="tab" id="byAlignment" aria-controls="groups" aria-selected="true">By alignment</button>
+<button role="tab" id="allPlanets" aria-controls="planetGrid" aria-selected="false" tabindex="-1">All Planets</button>
+</div>
+<div id="sides" class="options" role="group" aria-label="Standalone themes"></div>
 <div class="world-tools">
 <input type="search" id="worldSearch" placeholder="Search worlds or themes…" aria-label="Search worlds or themes" autocomplete="off">
 <select id="worldGroup" aria-label="Theme collection">
-<option value="all">All themes</option><option value="sequel">Sequel trilogy</option><option value="new">New worlds</option><option value="classic">Original 16</option><option value="az">Worlds A–Z</option>
+<option value="all">All themes</option><option value="sequel">Sequel trilogy</option><option value="new">New worlds</option><option value="classic">Original 16</option><option value="az">A–Z by group</option>
 </select>
 <button id="surprise">Surprise me</button>
 </div>
-<div class="options"></div>
+<div id="groups" role="tabpanel" aria-labelledby="byAlignment"></div>
+<div id="planetGrid" class="options" role="tabpanel" aria-labelledby="allPlanets" hidden></div>
 <div id="no-worlds" hidden>No matching themes. <button id="resetWorlds">Show all themes</button></div></dialog>
 <div id="toast" role="status"></div>
 </body></html>
