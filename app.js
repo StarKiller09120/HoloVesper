@@ -701,14 +701,14 @@ practice(0);translate();addEventListener('hashchange',route);route();
 
 
 const playlist=$('#playlist');
-const playlistKey='holovesper.playlistTipSeen';
-playlist.onclose=()=>{
- try{localStorage.setItem(playlistKey,'yes')}catch{}
-};
+function showPlaylistTip(){
+ if(!playlist.open)playlist.showModal();
+}
 $('#playlistAgain').onclick=()=>{
  $('#instructions').close();
- playlist.showModal();
+ showPlaylistTip();
 };
-try{
- if(!localStorage.getItem(playlistKey)&&(!location.hash||location.hash==='#translator'))playlist.showModal();
-}catch{}
+showPlaylistTip();
+window.addEventListener('pageshow',event=>{
+ if(event.persisted)showPlaylistTip();
+});
