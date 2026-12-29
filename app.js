@@ -1,18 +1,22 @@
 const $=q=>document.querySelector(q);
 const icons={
- sliders:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ music:'M2 5h10M2 10h8M2 15h5M16 17V4l6-1v4l-6 1M16 17a3 2.5 0 1 1-6 1 3 2.5 0 1 1 6-1Z',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+ share:'M8 7l4-5 4 5M12 2v13M7 9H5q-2 0-2 2v9q0 2 2 2h14q2 0 2-2v-9q0-2-2-2h-2',
+ back:'M15 4l-8 8 8 8',
+ sliders:'M2 5h4m4 0h12M2 12h12m4 0h4M2 19h6m4 0h10M10 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  down:'M6 9l6 6 6-6',check:'M4 12l5 5L20 6',
- palette:'M12 2a10 10 0 1 0 0 20c4 0-2-6 4-6h2c7 0 4-14-6-14ZM7 11h.3M10 7h.3M15 7h.3M18 11h.3',
- language:'M3 5h12M9 2v3M13 5Q11 14 3 17M6 9q2 4 6 6M13 21l4-11 4 11m-7-3h6',
+ palette:'M12 2a10 10 0 1 0 0 20c5 0-3-6 4-6 4 0 6-1.8 6-5C22 6 17.5 2 12 2ZM6.5 12a.8.8 0 1 0 0 .1M9 7.5a.8.8 0 1 0 0 .1M14 6.6a.8.8 0 1 0 0 .1M18.3 10a.8.8 0 1 0 0 .1',
+ language:'M6 2.5h12a1.5 1.5 0 0 1 1.5 1.5v17H6a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2ZM4 19a2 2 0 0 1 2-2h13.5M8.4 13l3.4-7 3.4 7m-5.6-2.4h4.4',
  bulb:'M9 17c0-3-3-3.5-3-7a6 6 0 1 1 12 0c0 3.5-3 4-3 7ZM9.5 20h5M11 22.5h2M12 1v.8M3.6 3.6l1.2 1.2M20.4 3.6l-1.2 1.2M1 10h1.8M21.2 10H23',
- book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
- grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
- cap:'M1 9l11-5 11 5-11 5zM5 11v6q7 5 14 0v-6M22 10v7',
+ book:'M12 5Q8 2 2 4v15q6-2 10 1 4-3 10-1V4Q16 2 12 5v15',
+ grid:'M4 3h4.5A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4Q3 3 4 3ZM15 3h4.5Q21 3 21 4.5v4Q21 10 19.5 10h-4Q14 10 14 8.5v-4Q14 3 15 3ZM4 14h4.5q1.5 0 1.5 1.5v4Q10 21 8.5 21h-4Q3 21 3 19.5v-4Q3 14 4 14ZM15 14h4.5Q21 14 21 15.5v4Q21 21 19.5 21h-4Q14 21 14 19.5v-4Q14 14 15 14Z',
+ cap:'M1 8.5l11-5 11 5-11 5-11-5ZM5.5 11v6q6.5 5 13 0v-6M22 9v8',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01',
  close:'M6 6l12 12M18 6 6 18',arrow:'M3 12h18m-7-7 7 7-7 7',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7h.01',
  download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
- copy:'M9 9h12v12H9zM5 15H3V3h12v2',
+ copy:'M10 7h9q2 0 2 2v11q0 2-2 2h-9q-2 0-2-2V9q0-2 2-2ZM5 17q-2 0-2-2V4q0-2 2-2h9q2 0 2 2',
  paste:'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h4'
 };
 function icon(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`}
@@ -126,10 +130,22 @@ for(const [key,label] of Object.entries(groups)){
  grid.append(section);
  folders[key]=section;
 }
+const badgeURLs=new Map();
 function themeIcon(id,size){
- if(id==='orbit')return size===64?'icons/favicon.png':'icons/touch.png';
- return 'icons/themes/'+id+'-'+size+'.png';
+ const key=id+'-'+size;
+ if(!badgeURLs.has(key)){
+  const art=vesperEmblem(themes.find(t=>t[0]===id),size);
+  badgeURLs.set(key,art.toDataURL());
+ }
+ return badgeURLs.get(key);
 }
+// Draw only the visible badges, including when an alignment folder opens.
+const badgeObserver=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries)if(isIntersecting){
+  target.src=themeIcon(target.dataset.badge,180);
+  badgeObserver.unobserve(target);
+ }
+},{rootMargin:'120px'});
 const choices=themes.map(([id,title,world,base,accent,paper],index)=>{
  const standalone=index>=worldCount;
  const button=document.createElement('button');
@@ -141,7 +157,7 @@ const choices=themes.map(([id,title,world,base,accent,paper],index)=>{
  for(const [name,value] of Object.entries({scene,base,accent,paper})){
   button.style.setProperty('--'+name,value);
  }
- const badge='<img loading="'+(standalone?'eager':'lazy')+'" src="'+themeIcon(id,180)+'" alt="" width="44" height="44">';
+ const badge='<img data-badge="'+id+'" alt="" width="44" height="44">';
  if(standalone){
   button.innerHTML=badge+'<b>'+title+'</b>';
   $('#sides').append(button);
@@ -153,6 +169,7 @@ const choices=themes.map(([id,title,world,base,accent,paper],index)=>{
   button.innerHTML='<span>'+badge+'</span><b>'+title+'</b><small>'+(id==='orbit'?'Original theme':'Inspired by '+world)+'</small>';
   folders[group].querySelector('.options').append(button);
  }
+ badgeObserver.observe(button.querySelector("img"));
  return button;
 });
 function setTheme(theme){
@@ -585,7 +602,7 @@ function translate(){
  $('#hint').innerHTML=pairs.checked?'Digraphs combine two letters into one symbol, like <b>TH</b> in “the” or <b>OO</b> in “moon.”':'Digraphs are off. Each letter gets its own symbol.';
  $('#legend').hidden=!pairs.checked;
  $('#clear').disabled=!value;
- $('#save').disabled=$('#copy').disabled=!keys.length;
+ $('#share').disabled=$('#save').disabled=$('#copy').disabled=!keys.length;
 }
 $('#tiles').onclick=e=>{
  const el=e.target.closest('button');if(!el)return;
@@ -628,6 +645,16 @@ function png(){
   ctx.restore();
  }
  return new Promise(resolve=>canvas.toBlob(resolve));
+}
+const shareButton=$('#share');
+if(navigator.canShare?.({files:[new File([''], 'HoloVesper.png',{type:'image/png'})]})){
+ shareButton.hidden=false;
+ shareButton.onclick=async()=>{
+  try{
+   const file=new File([await png()],'HoloVesper.png',{type:'image/png'});
+   await navigator.share({files:[file]});
+  }catch(error){if(error.name!=='AbortError')notify('Use Download to save your image.')}
+ };
 }
 $('#save').onclick=async()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(await png());a.download='aurebesh.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);

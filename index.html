@@ -6,16 +6,16 @@
 <title>HoloVesper · Unofficial Aurebesh study tool</title>
 <meta name="description" content="Knowledge beyond the divide. An independent fan-made tool for practicing Aurebesh. Translate English, look up words and learn symbols with flashcards and quizzes.">
 <meta name="author" content="Trent Eastlick">
-<link rel="icon" href="icons/themes/balanced-64.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/themes/balanced-180.png">
+<link rel="icon" href="icons/themes/balanced-64.png?v=80dc7dcf" type="image/png">
+<link rel="apple-touch-icon" href="icons/themes/balanced-180.png?v=ab4842c8">
 <meta name="apple-mobile-web-app-title" content="HoloVesper">
-<link rel="stylesheet" href="style.css?v=5d965383">
-<script defer src="glyphs.js"></script><script defer src="words.js"></script><script defer src="worlds.js?v=3f596655"></script><script defer src="app.js?v=249be6ba"></script>
+<link rel="stylesheet" href="style.css?v=d83a1096">
+<script defer src="glyphs.js"></script><script defer src="words.js"></script><script defer src="worlds.js?v=3f596655"></script><script defer src="emblem.js?v=67b9a8a1"></script><script defer src="app.js?v=d0e3a2e8"></script>
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
 <header><div class="wrap top">
-<a class="brand" href="#translator"><img src="icons/themes/balanced-180.png" width="42" height="42" alt="">HOLOVESPER</a>
+<a class="brand" href="#translator"><img src="icons/themes/balanced-180.png?v=ab4842c8" width="42" height="42" alt="">HOLOVESPER</a>
 <nav></nav>
 <div class="header-actions">
 <button id="themes" aria-label="Choose theme" title="Choose theme" aria-haspopup="dialog"><i data-icon="palette"></i><span>Theme</span></button>
@@ -38,7 +38,7 @@
 <div class="direction"><i data-icon="arrow"></i></div>
 <article class="result"><div class="bar"><h2><span id="aurek"></span>Aurebesh</h2><label>Digraphs<input type="checkbox" id="pairs" checked><span class="switch"></span></label></div>
 <div id="output" aria-live="polite"></div>
-<div class="bottom"><span id="total"></span><div class="actions"><button id="save" aria-label="Download PNG" title="Download PNG"><i data-icon="download"></i></button><button class="primary" id="copy"><i data-icon="copy"></i>Copy image</button></div></div></article>
+<div class="bottom"><span id="total"></span><div class="actions"><button id="share" aria-label="Share image" title="Share image" hidden><i data-icon="share"></i></button><button id="save" aria-label="Download PNG" title="Download PNG"><i data-icon="download"></i></button><button class="primary" id="copy"><i data-icon="copy"></i>Copy image</button></div></div></article>
 </div>
 <article class="details"><div class="bar"><h2><i data-icon="grid"></i>Symbol breakdown</h2><span id="legend">Digraph</span></div>
 <div id="tiles"></div><div class="tip"><i data-icon="info"></i><span id="hint"></span></div></article>
@@ -48,7 +48,7 @@
 <section id="practice" hidden><article><div id="modes"></div><div id="exercise"></div></article></section>
 <section id="about" class="info" hidden>
 <article>
-<div class="identity"><img src="icons/HoloVesper.png" alt="" width="82" height="82"><div><h2>HoloVesper</h2><p>Designed and created by Trent Eastlick</p></div></div>
+<div class="identity"><img src="icons/HoloVesper.png?v=af1e71a5" alt="" width="82" height="82"><div><h2>HoloVesper</h2><p>Designed and created by Trent Eastlick</p></div></div>
 <h2>Start with a word you know</h2>
 <p>Try your name in the <a href="#translator">translator</a>. Each symbol in the breakdown shows which letters it represents. Aurebesh is a writing system, so the words keep their English spelling and meaning.</p>
 <h2>Why does “ship” have three symbols?</h2>
@@ -76,15 +76,15 @@
 </article></section>
 <section id="brand" class="info" hidden>
 <article>
-<div class="identity"><img src="icons/HoloVesper.png" width="96" height="96" alt="HoloVesper app icon"><div><h2>HoloVesper</h2><p>Knowledge beyond the divide</p></div></div>
+<div class="identity"><img src="icons/HoloVesper.png?v=af1e71a5" width="96" height="96" alt="HoloVesper app icon"><div><h2>HoloVesper</h2><p>Knowledge beyond the divide</p></div></div>
 <h2>Icon collection</h2>
 <p>The kit includes the 1024 × 1024 primary icon, three theme icons in two sizes, and a short guide to the name and colors.</p>
 <div class="variants">
-<div><img src="icons/themes/light-180.png" width="68" height="68" alt="">Light Side<code>#79DEFF</code></div>
-<div><img src="icons/themes/balanced-180.png" width="68" height="68" alt="">Balanced<code>#C6A6FF</code></div>
-<div><img src="icons/themes/dark-180.png" width="68" height="68" alt="">Dark Side<code>#FF8594</code></div>
+<div><img src="icons/themes/light-180.png?v=ca8ef169" width="68" height="68" alt="">Light Side<code>#79DEFF</code></div>
+<div><img src="icons/themes/balanced-180.png?v=ab4842c8" width="68" height="68" alt="">Balanced<code>#C6A6FF</code></div>
+<div><img src="icons/themes/dark-180.png?v=3350be14" width="68" height="68" alt="">Dark Side<code>#FF8594</code></div>
 </div>
-<a class="primary" href="HoloVesper-Brand-Kit.zip" download>Download brand kit ↓ ZIP</a>
+<a class="primary" href="HoloVesper-Brand-Kit.zip?v=0dae0f92" download>Download brand kit ↓ ZIP</a>
 <h2>Writing about the project</h2>
 <p>Use a capital H and V with no space. Keep the icon square and describe HoloVesper as an independent fan project. See <a href="#credits">credits and attribution</a>.</p>
 </article></section>
@@ -105,11 +105,11 @@
 <dialog id="playlist" aria-labelledby="playlistTitle" aria-describedby="playlistText">
 <form method="dialog">
 <div class="bar"><span class="eyebrow">HoloVesper</span><button aria-label="Close" value="close"><i data-icon="close"></i></button></div>
-<h2 id="playlistTitle">Set the mood</h2>
+<h2 id="playlistTitle"><i data-icon="music"></i>Set the mood</h2>
 <p id="playlistText">For the best experience, open your favorite Star Wars playlist in your music app. You can also enjoy HoloVesper in silence.</p>
 <button class="primary" value="continue" autofocus>Continue</button>
 </form></dialog>
-<dialog id="instructions" aria-labelledby="guide-title"><div class="bar"><h2 id="guide-title">How to use HoloVesper</h2><button onclick="this.closest('dialog').close()" aria-label="Close"><i data-icon="close"></i></button></div>
+<dialog id="instructions" aria-labelledby="guide-title"><div class="bar"><h2 id="guide-title"><i data-icon="bulb"></i>How to use HoloVesper</h2><button onclick="this.closest('dialog').close()" aria-label="Close"><i data-icon="close"></i></button></div>
 <p>Type in the English box to see your text in Aurebesh. Keep English spelling, word order and spaces. Replace each letter with its symbol. Uppercase and lowercase use the same shape here.</p>
 <p>With digraphs on, read left to right and combine CH, AE, EO, KH, NG, OO, SH and TH within words. For example, “thing” becomes TH · I · NG. Write the three symbols without the dots.</p>
 <p>Tap any symbol in the breakdown or alphabet to learn its name. Copy or download an image to share your writing. Characters outside the chart stay as typed.</p>
@@ -117,7 +117,7 @@
 <p>Open Theme → Film &amp; TV to browse Episodes I–IX, other films and TV series. The planet collections are inspired by each title and can overlap.</p><button id="playlistAgain">Show playlist tip</button>
 <small>Based on Dan Hague’s Galactic Basic chart using Davide Canavero’s Aure-Besh. English words from the FreeBSD web2 list.</small></dialog>
 <dialog id="picker" aria-labelledby="theme-title">
-<div class="bar"><h2 id="theme-title">Choose a theme <small id="themeCount" aria-live="polite"></small></h2><button aria-label="Close" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
+<div class="bar"><h2 id="theme-title"><i data-icon="palette"></i>Choose a theme <small id="themeCount" aria-live="polite"></small></h2><button aria-label="Close" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
 <div class="theme-tabs" role="tablist" aria-label="Browse themes">
 <button role="tab" id="byAlignment" aria-controls="groups" aria-selected="true">By alignment</button>
 <button role="tab" id="byMovie" aria-controls="movieGrid" aria-selected="false" tabindex="-1">Film &amp; TV</button>
@@ -125,11 +125,11 @@
 </div>
 <div id="sides" class="options" role="group" aria-label="Standalone themes"></div>
 <div id="movieTrail" hidden>
-<button id="backToMovies">‹ Film &amp; TV</button>
+<button id="backToMovies"><i data-icon="back"></i>Film &amp; TV</button>
 <strong id="filmTitle"></strong>
 </div>
 <div class="world-tools">
-<input type="search" id="worldSearch" placeholder="Search worlds or themes…" aria-label="Search worlds or themes" autocomplete="off">
+<label class="search-field"><i data-icon="search"></i><input type="search" id="worldSearch" placeholder="Search worlds or themes…" aria-label="Search worlds or themes" autocomplete="off"></label>
 <select id="formatFilter" aria-label="Film or TV series" hidden>
 <option value="all">All titles</option><option value="film">Films</option><option value="series">Series</option>
 </select>
