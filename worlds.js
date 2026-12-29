@@ -181,4 +181,17 @@ const extraWorlds = [["alderaan", "Alpine Crown", "Alderaan", "#0d1115", "#afddf
  ["courtsilius", "Opal Veil", "Courtsilius", "#121015", "#e4d4ff", "#2b2731", "d4bcff", "939dca", "ice", 175290824, 3, "sequel"],
  ["raysho", "Sunbeam", "Raysho", "#15130c", "#ffe9a8", "#312c1d", "ffdc75", "d9aa56", "rock", 195001482, 5, "sequel"],
  ["csilla", "Polar Veil", "Csilla", "#081115", "#88dfff", "#162a31", "42ccff", "9fbcff", "ice", 209801225, 5],
- ["zeltros", "Rose Horizon", "Zeltros", "#150a0e", "#ff93c0", "#311923", "ff549b", "b459af", "city", 252556605, 0]];
+ ["zeltros", "Rose Horizon", "Zeltros", "#150a0e", "#ff93c0", "#311923", "ff549b", "b459af", "city", 252556605, 0],
+ ["janix", "Neon Underworld", "Janix", "#150809", "#ff828f", "#311518", "ff394e", "711331", "city", 145483511, 0],
+ ["atattin", "Hidden Treasury", "At Attin", "#0e1410", "#bcf5d5", "#222f27", "95f0bd", "398d77", "forest", 206222467, 4],
+ ["brendok", "Twin Eclipse", "Brendok", "#120d15", "#e0b4ff", "#2a2031", "ce89ff", "63359d", "forest", 134099712, 0],
+ ["castilon", "Colossus Station", "Castilon", "#0c1213", "#a9e0f1", "#1e2a2e", "77cfea", "24528e", "lake", 214685310, 0],
+ ["tenoo", "Temple Grove", "Tenoo", "#12150c", "#e4fda9", "#2b301e", "d4fc77", "709a24", "forest", 205223247, 0],
+ ["hyizlan", "Kyber Forge", "Hy Izlan", "#0d1015", "#afcfff", "#1f2631", "81b3ff", "495ed1", "rock", 130975612, 0],
+ ["ingo", "Salt Flats", "Ingo", "#13110d", "#eed9b1", "#2d281f", "e5c483", "9b7050", "salt", 77114541, 0],
+ ["duro", "Factory Lights", "Duro", "#15100b", "#ffd39f", "#31271b", "ffb967", "bd7051", "city", 173741831, 5],
+ ["fennesa", "Grazing Hills", "Fennesa", "#150f0d", "#ffcab2", "#312520", "ffab86", "746445", "forest", 175253691, 5],
+ ["ueda", "Stone Bazaar", "Ueda", "#15100d", "#ffd0b1", "#31261f", "ffb584", "ad5740", "sand", 225480423, 0],
+ ["khofar", "Tangled Canopy", "Khofar", "#09120f", "#90e7c8", "#182b25", "50d9a8", "22574c", "forest", 227418116, 3],
+ ["atachrann", "Fallen District", "At Achrann", "#110d0c", "#d8b3a9", "#28201e", "c28777", "73344f", "city", 90737302, 0],
+ ["tammuzan", "Royal Dunes", "Tammuz-an", "#100f14", "#d3c5fa", "#272430", "b9a4f8", "593d9c", "sand", 176335467, 0]];

@@ -9,8 +9,8 @@
 <link rel="icon" href="icons/themes/balanced-64.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/themes/balanced-180.png">
 <meta name="apple-mobile-web-app-title" content="HoloVesper">
-<link rel="stylesheet" href="style.css?v=233c2453">
-<script defer src="glyphs.js"></script><script defer src="words.js"></script><script defer src="worlds.js"></script><script defer src="app.js?v=920f9862"></script>
+<link rel="stylesheet" href="style.css?v=48e965a1">
+<script defer src="glyphs.js"></script><script defer src="words.js"></script><script defer src="worlds.js?v=3f596655"></script><script defer src="app.js?v=5ecf5d77"></script>
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -52,14 +52,14 @@
 <h2>Why does “ship” have three symbols?</h2>
 <p>With digraphs on, Shesh stands for both S and H. Turn digraphs off to see those letters separately. Explore the <a href="#alphabet">alphabet</a>, then test your memory in <a href="#practice">Practice</a>.</p>
 <h2>Choose your sky</h2>
-<p>Open Theme for Light Side, Dark Side or Balanced. All Planets brings the 200 original themes into one gallery. Your choice changes the sky, colors and icon together.</p>
+<p>Open Theme for Light Side, Dark Side or Balanced. All Planets brings all 213 world themes into one gallery. Your choice changes the sky, colors and icon together.</p>
 </article></section>
 <section id="privacy" class="info" hidden>
 <article>
 <h2>What stays in your browser</h2>
 <p>HoloVesper processes translations, dictionary searches and practice answers on your device. The site doesn’t send that text to a server, run ads or use analytics. You can use the study tools without an account.</p>
 <h2>Your theme and clipboard</h2>
-<p>HoloVesper saves your theme in local storage and can read a preference from an earlier version. Clear this site’s data in your browser to forget it. Paste reads your clipboard when you request it. Copy image writes a PNG to your clipboard, and Download saves a file on your device.</p>
+<p>HoloVesper remembers the playlist tip and your theme in local storage and can read a preference from an earlier version. Clear this site’s data in your browser to forget it. Paste reads your clipboard when you request it. Copy image writes a PNG to your clipboard, and Download saves a file on your device.</p>
 <h2>Hosting and feedback</h2>
 <p>GitHub Pages hosts the public site. GitHub logs visitors’ IP addresses for security. Reports submitted through GitHub Issues are public and can show your username. Read the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> for details.</p>
 </article></section>
@@ -100,28 +100,49 @@
 <div>Designed and created by <strong>Trent Eastlick</strong></div>
 <small>Unofficial fan project. Unaffiliated with and unendorsed by Lucasfilm or Disney.</small>
 </footer>
+<dialog id="playlist" aria-labelledby="playlistTitle" aria-describedby="playlistText">
+<form method="dialog">
+<div class="bar"><span class="eyebrow">HoloVesper</span><button aria-label="Close" value="close"><i data-icon="close"></i></button></div>
+<h2 id="playlistTitle">Set the mood</h2>
+<p id="playlistText">For the best experience, open your favorite Star Wars playlist in your music app. You can also enjoy HoloVesper in silence.</p>
+<button class="primary" value="continue" autofocus>Continue</button>
+</form></dialog>
 <dialog id="instructions" aria-labelledby="guide-title"><div class="bar"><h2 id="guide-title">How to use HoloVesper</h2><button onclick="this.closest('dialog').close()" aria-label="Close"><i data-icon="close"></i></button></div>
 <p>Type in the English box to see your text in Aurebesh. Keep English spelling, word order and spaces. Replace each letter with its symbol. Uppercase and lowercase use the same shape here.</p>
 <p>With digraphs on, read left to right and combine CH, AE, EO, KH, NG, OO, SH and TH within words. For example, “thing” becomes TH · I · NG. Write the three symbols without the dots.</p>
 <p>Tap any symbol in the breakdown or alphabet to learn its name. Copy or download an image to share your writing. Characters outside the chart stay as typed.</p>
 <p>Look up a word in Dictionary, explore symbols in Alphabet, or use Practice for flashcards and quizzes. Choose the palette to change themes.</p>
+<p>Open Theme → Film &amp; TV to browse Episodes I–IX, other films and TV series. The planet collections are inspired by each title and can overlap.</p><button id="playlistAgain">Show playlist tip</button>
 <small>Based on Dan Hague’s Galactic Basic chart using Davide Canavero’s Aure-Besh. English words from the FreeBSD web2 list.</small></dialog>
 <dialog id="picker" aria-labelledby="theme-title">
 <div class="bar"><h2 id="theme-title">Choose a theme <small id="themeCount" aria-live="polite"></small></h2><button aria-label="Close" onclick="this.closest('dialog').close()"><i data-icon="close"></i></button></div>
 <div class="theme-tabs" role="tablist" aria-label="Browse themes">
 <button role="tab" id="byAlignment" aria-controls="groups" aria-selected="true">By alignment</button>
+<button role="tab" id="byMovie" aria-controls="movieGrid" aria-selected="false" tabindex="-1">Film &amp; TV</button>
 <button role="tab" id="allPlanets" aria-controls="planetGrid" aria-selected="false" tabindex="-1">All Planets</button>
 </div>
 <div id="sides" class="options" role="group" aria-label="Standalone themes"></div>
+<div id="movieTrail" hidden>
+<button id="backToMovies">‹ Film &amp; TV</button>
+<strong id="filmTitle"></strong>
+</div>
 <div class="world-tools">
 <input type="search" id="worldSearch" placeholder="Search worlds or themes…" aria-label="Search worlds or themes" autocomplete="off">
-<select id="worldGroup" aria-label="Theme collection">
-<option value="all">All themes</option><option value="sequel">Sequel trilogy</option><option value="new">New worlds</option><option value="classic">Original 16</option><option value="az">A–Z by group</option>
+<select id="formatFilter" aria-label="Film or TV series" hidden>
+<option value="all">All titles</option><option value="film">Films</option><option value="series">Series</option>
 </select>
+<select id="worldGroup" aria-label="Theme collection">
+<option value="all">All themes</option><option value="prequel">Prequels</option><option value="original">Original Trilogy</option><option value="sequel">Sequels</option><option value="az">A–Z by group</option>
+</select>
+<button id="filterButton" type="button" popovertarget="filterMenu" aria-haspopup="menu" hidden>
+<i data-icon="sliders"></i><span></span><i data-icon="down"></i>
+</button>
+<div id="filterMenu" role="menu" popover hidden></div>
 <button id="surprise">Surprise me</button>
 </div>
 <div id="groups" role="tabpanel" aria-labelledby="byAlignment"></div>
+<div id="movieGrid" class="options" role="tabpanel" aria-labelledby="byMovie" hidden></div>
 <div id="planetGrid" class="options" role="tabpanel" aria-labelledby="allPlanets" hidden></div>
-<div id="no-worlds" hidden>No matching themes. <button id="resetWorlds">Show all themes</button></div></dialog>
+<div id="no-worlds" hidden><span id="noMatches">No matching themes.</span> <button id="resetWorlds">Show all themes</button></div></dialog>
 <div id="toast" role="status"></div>
 </body></html>

@@ -1,5 +1,7 @@
 const $=q=>document.querySelector(q);
 const icons={
+ sliders:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ down:'M6 9l6 6 6-6',check:'M4 12l5 5L20 6',
  palette:'M12 2a10 10 0 1 0 0 20c4 0-2-6 4-6h2c7 0 4-14-6-14ZM7 11h.3M10 7h.3M15 7h.3M18 11h.3',
  language:'M3 5h12M9 2v3M13 5Q11 14 3 17M6 9q2 4 6 6M13 21l4-11 4 11m-7-3h6',
  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
@@ -89,7 +91,6 @@ const themes=[
  ["giant", "Amber Giant", "Yavin", "#120d09", "#ffda8e", "#302413"],
  ["night", "Shadow Moon", "Dathomir", "#150812", "#ff94ce", "#311329"]
 ];
-const initialCount=themes.length;
 themes.push(...extraWorlds);
 const worldCount=themes.length;
 themes.push(
@@ -175,48 +176,249 @@ let saved;
 try{saved=localStorage.getItem('holovesper.theme')||localStorage.getItem('holoscript.theme')||localStorage.getItem('glyphdesk.theme')}catch{}
 setTheme(saved==='salt'?'crait':saved);
 
-const planetGrid=$('#planetGrid');
-const browseTabs=[$('#byAlignment'),$('#allPlanets')];
-let allPlanets=false;
+// A world can be a setting in more than one film. IDs refer to the existing themes.
+const films = [
+ {"number": "I", "title": "The Phantom Menace", "ids": ["lake", "city", "dunes"], "cover": "dunes", "accent": "#ffdb38"},
+ {"number": "II", "title": "Attack of the Clones", "ids": ["city", "lake", "storm", "dunes", "mesa"], "cover": "mesa", "accent": "#ffad66"},
+ {"number": "III", "title": "Revenge of the Sith", "ids": ["city", "utapau", "jungle", "mygeeto", "bloom", "catoneimoidia", "saleucami", "lava", "polismassa", "lake", "alderaan", "dunes"], "cover": "lava", "accent": "#ff564a"},
+ {"number": "IV", "title": "A New Hope", "ids": ["dunes", "alderaan", "yavin4", "giant"], "cover": "yavin4", "accent": "#ffe3a2"},
+ {"number": "V", "title": "The Empire Strikes Back", "ids": ["ice", "dagobah", "cloud"], "cover": "ice", "accent": "#84dfff"},
+ {"number": "VI", "title": "Return of the Jedi", "ids": ["dunes", "dagobah", "forest", "cloud", "lake", "city"], "cover": "forest", "accent": "#83f5ab"},
+ {"number": "VII", "title": "The Force Awakens", "ids": ["jakku", "takodana", "hosnianprime", "hosnian", "cardota", "courtsilius", "raysho", "dqar", "starkillerbase", "ahchto"], "cover": "jakku", "accent": "#ff995e"},
+ {"number": "VIII", "title": "The Last Jedi", "ids": ["dqar", "ahchto", "cantonica", "crait"], "cover": "crait", "accent": "#ff4c63"},
+ {"number": "IX", "title": "The Rise of Skywalker", "ids": ["lava", "exegol", "ajankloss", "pasaana", "kijimi", "kefbir", "ahchto", "cloud", "forest", "jakku", "dunes"], "cover": "exegol", "accent": "#92acff"},
+ {"number": "", "title": "The Clone Wars (film)", "ids": ["christophsis", "teth", "dunes", "city"], "cover": "christophsis", "accent": "#73e4ff"},
+ {"number": "", "title": "Rogue One", "ids": ["lahmu", "wobani", "city", "jedha", "yavin4", "giant", "eadu", "lava", "reef"], "cover": "reef", "accent": "#75f1dc"},
+ {"number": "", "title": "Solo", "ids": ["corellia", "mimban", "vandor", "kessel", "savareen", "numidianprime"], "cover": "kessel", "accent": "#ffca57"},
+ {"number": "", "title": "The Mandalorian and Grogu", "ids": ["nalhutta", "narshaddaa"], "cover": "nalhutta", "accent": "#bfd577"},
+ {"number": "", "title": "Caravan of Courage", "ids": ["forest"], "cover": "forest", "accent": "#86c89f", "series": false},
+ {"number": "", "title": "Ewoks: The Battle for Endor", "ids": ["forest"], "cover": "forest", "accent": "#f6be89", "series": false},
+ {"number": "", "title": "LEGO · The Holiday Special", "ids": ["jungle", "ice", "dunes", "lake"], "cover": "jungle", "accent": "#ff8389", "series": false},
+ {"number": "", "title": "LEGO · Terrifying Tales", "ids": ["lava"], "cover": "lava", "accent": "#ff7850", "series": false},
+ {"number": "", "title": "LEGO · Summer Vacation", "ids": ["reef", "dunes"], "cover": "reef", "accent": "#6addff", "series": false},
+ {"number": "", "title": "Maul – Shadow Lord", "ids": ["janix", "night", "mandalore", "city"], "cover": "janix", "accent": "#ff4954", "series": true},
+ {"number": "", "title": "Ahsoka", "ids": ["peridea", "seatos", "lothal", "corellia", "city", "mandalore"], "cover": "peridea", "accent": "#ffb585", "series": true},
+ {"number": "", "title": "The Mandalorian", "ids": ["nevarro", "arvala7", "sorgan", "dunes", "trask", "corvus", "morak", "tython", "mandalore", "plazir15", "city"], "cover": "nevarro", "accent": "#9af3cb", "series": true},
+ {"number": "", "title": "Andor", "ids": ["ferrix", "kenari", "aldhani", "niamos", "narkina5", "city", "ghorman", "yavin4", "dantooine"], "cover": "ferrix", "accent": "#ff9562", "series": true},
+ {"number": "", "title": "Obi-Wan Kenobi", "ids": ["daiyu", "dunes", "alderaan", "mapuzo", "jabiim", "nur", "lava", "city"], "cover": "daiyu", "accent": "#86cafa", "series": true},
+ {"number": "", "title": "The Book of Boba Fett", "ids": ["dunes", "storm", "city"], "cover": "dunes", "accent": "#c1d573", "series": true},
+ {"number": "", "title": "Skeleton Crew", "ids": ["atattin", "atachrann"], "cover": "atattin", "accent": "#89edcd", "series": true},
+ {"number": "", "title": "The Acolyte", "ids": ["brendok", "ueda", "khofar", "city"], "cover": "brendok", "accent": "#ce96ff", "series": true},
+ {"number": "", "title": "The Clone Wars", "ids": ["mandalore", "city", "christophsis", "ryloth", "mesa", "storm", "umbara", "mortis", "night", "moncala", "onderon", "serenno", "teth", "rugosa", "rishi", "maridun", "pantora", "rodia", "shili", "scipio", "zygerria", "florrum", "obadiah", "lolasayu", "abafar", "concordia"], "cover": "mandalore", "accent": "#62deff", "series": true},
+ {"number": "", "title": "Rebels", "ids": ["lothal", "atollon", "malachor", "yavin4", "mandalore", "concorddawn", "krownest", "lasan", "ryloth", "agamar", "bahryn", "mesa"], "cover": "lothal", "accent": "#ffb33d", "series": true},
+ {"number": "", "title": "The Bad Batch", "ids": ["pabu", "storm", "kaller", "saleucami", "wayland", "bracca", "ordmantell", "ryloth", "city", "serenno", "bartoniv", "eriadu"], "cover": "pabu", "accent": "#ff7667", "series": true},
+ {"number": "", "title": "Resistance", "ids": ["castilon", "dqar", "hosnianprime"], "cover": "castilon", "accent": "#69d5ff", "series": true},
+ {"number": "", "title": "Tales of the Jedi", "ids": ["shili", "city", "lake", "raxussecundus"], "cover": "shili", "accent": "#ffd488", "series": true},
+ {"number": "", "title": "Tales of the Empire", "ids": ["night", "corvus", "city", "nur"], "cover": "night", "accent": "#e67793", "series": true},
+ {"number": "", "title": "Tales of the Underworld", "ids": ["duro", "night"], "cover": "duro", "accent": "#eeab63", "series": true},
+ {"number": "", "title": "Young Jedi Adventures", "ids": ["tenoo", "city"], "cover": "tenoo", "accent": "#9bf746", "series": true},
+ {"number": "", "title": "Visions", "ids": ["hyizlan", "dunes"], "cover": "hyizlan", "accent": "#fcadff", "series": true},
+ {"number": "", "title": "Visions Presents – The Ninth Jedi", "ids": ["hyizlan"], "cover": "hyizlan", "accent": "#98b5ff", "series": true},
+ {"number": "", "title": "Clone Wars (2003)", "ids": ["muunilinst", "city", "moncala", "yavin4", "crystal"], "cover": "muunilinst", "accent": "#e58855", "series": true},
+ {"number": "", "title": "Droids", "ids": ["ingo", "tammuzan"], "cover": "ingo", "accent": "#f5c269", "series": true},
+ {"number": "", "title": "Ewoks", "ids": ["forest"], "cover": "forest", "accent": "#80e392", "series": true},
+ {"number": "", "title": "Forces of Destiny", "ids": ["jakku", "forest", "ice", "lothal", "lake", "takodana", "ahchto"], "cover": "jakku", "accent": "#f49abb", "series": true},
+ {"number": "", "title": "Galaxy of Adventures", "ids": ["cloud", "ice", "dunes", "forest", "dagobah", "yavin4"], "cover": "cloud", "accent": "#79bdff", "series": true},
+ {"number": "", "title": "Galaxy of Creatures", "ids": ["ice", "dunes", "forest", "batuu"], "cover": "ice", "accent": "#9cd67e", "series": true},
+ {"number": "", "title": "Galactic Pals", "ids": ["jungle", "forest", "dunes"], "cover": "jungle", "accent": "#ffbb7b", "series": true},
+ {"number": "", "title": "Roll Out", "ids": ["jakku", "dunes"], "cover": "jakku", "accent": "#ff965e", "series": true},
+ {"number": "", "title": "Blips", "ids": ["ahchto", "jakku"], "cover": "ahchto", "accent": "#b6e9ff", "series": true},
+ {"number": "", "title": "Fun with Nubs", "ids": ["tenoo"], "cover": "tenoo", "accent": "#99e2fa", "series": true},
+ {"number": "", "title": "Grogu Cutest in the Galaxy", "ids": ["sorgan", "nevarro"], "cover": "sorgan", "accent": "#79faba", "series": true},
+ {"number": "", "title": "Droid Diaries", "ids": ["dunes", "jakku"], "cover": "dunes", "accent": "#ffc063", "series": true},
+ {"number": "", "title": "Icons of the Force", "ids": ["city", "lake", "dagobah"], "cover": "city", "accent": "#90b8ff", "series": true},
+ {"number": "", "title": "Minis", "ids": ["ice", "forest", "dunes"], "cover": "ice", "accent": "#ec94fc", "series": true},
+ {"number": "", "title": "Under the Hood with Hibi", "ids": ["dunes"], "cover": "dunes", "accent": "#ffae67", "series": true},
+ {"number": "", "title": "LEGO · The Yoda Chronicles", "ids": ["city", "storm"], "cover": "city", "accent": "#89f696", "series": true},
+ {"number": "", "title": "LEGO · The New Yoda Chronicles", "ids": ["dagobah", "dunes"], "cover": "dagobah", "accent": "#bdf783", "series": true},
+ {"number": "", "title": "LEGO · Droid Tales", "ids": ["forest", "lake", "dunes", "city"], "cover": "forest", "accent": "#ffdd8a", "series": true},
+ {"number": "", "title": "LEGO · The Freemaker Adventures", "ids": ["lake", "city", "dunes"], "cover": "lake", "accent": "#fd897b", "series": true},
+ {"number": "", "title": "LEGO · The Resistance Rises", "ids": ["takodana", "jakku", "dqar"], "cover": "takodana", "accent": "#79d7fa", "series": true},
+ {"number": "", "title": "LEGO · All-Stars", "ids": ["corellia", "dunes", "jakku"], "cover": "corellia", "accent": "#a5e5ff", "series": true},
+ {"number": "", "title": "LEGO · Rebuild the Galaxy", "ids": ["fennesa", "dunes"], "cover": "fennesa", "accent": "#ffb98b", "series": true},
+ {"number": "", "title": "LEGO · Pieces of the Past", "ids": ["fennesa", "dunes"], "cover": "fennesa", "accent": "#e3a0ff", "series": true},
+ {"number": "", "title": "LEGO · The Mandalorian", "ids": ["nevarro", "dunes", "mandalore"], "cover": "nevarro", "accent": "#76f5d9", "series": true}
+];
+function worldsInEpisodes(...numbers){
+ return new Set(films.filter(film=>numbers.includes(film.number)).flatMap(film=>film.ids));
+}
+const trilogyWorlds={
+ prequel:worldsInEpisodes('I','II','III'),
+ original:worldsInEpisodes('IV','V','VI'),
+ sequel:worldsInEpisodes('VII','VIII','IX')
+};
+const movieGrid=$('#movieGrid'), planetGrid=$('#planetGrid'), backToMovies=$('#backToMovies');
+const byID=new Map(choices.map(button=>[button.dataset.choice,button]));
+const formatFilter=$('#formatFilter');
+formatFilter.onchange=filterWorlds;
+
+// Keep native controls available on browsers without popovers.
+const filterButton=$('#filterButton'),filterMenu=$('#filterMenu');
+function activeFilter(){
+ return collection.hidden?formatFilter:collection;
+}
+function syncFilter(){
+ if(!filterMenu.showPopover)return;
+ const select=activeFilter();
+ filterButton.hidden=select.hidden;
+ const label=select.getAttribute('aria-label'),value=select.selectedOptions[0].textContent;
+ filterButton.querySelector('span').textContent=value;
+ filterButton.setAttribute('aria-label',label+', '+value);
+ filterMenu.setAttribute('aria-label',label);
+}
+if(filterMenu.showPopover){
+ $('.world-tools').classList.add('enhanced');
+ filterMenu.hidden=false;
+ filterMenu.onbeforetoggle=e=>{
+  if(e.newState!=='open')return;
+  const select=activeFilter();
+  filterMenu.replaceChildren();
+  for(const option of select.options){
+   const item=document.createElement('button');
+   item.type='button';
+   item.tabIndex=-1;
+   item.setAttribute('role','menuitemradio');
+   item.setAttribute('aria-checked',option.selected);
+   item.textContent=option.textContent;
+   if(option.selected){
+    item.autofocus=true;
+    item.insertAdjacentHTML('beforeend',icon('check'));
+   }
+   item.onclick=()=>{
+    filterMenu.hidePopover();
+    filterButton.focus();
+    select.value=option.value;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+   };
+   filterMenu.append(item);
+  }
+  const rect=filterButton.getBoundingClientRect();
+  const below=innerHeight-rect.bottom,above=rect.top;
+  const up=below<44*select.length+30&&above>below;
+  Object.assign(filterMenu.style,{
+   left:Math.max(10,rect.right-206)+'px',
+   top:up?'auto':rect.bottom+7+'px',
+   bottom:up?innerHeight-rect.top+7+'px':'auto',
+   maxHeight:(up?above:below)-16+'px'
+  });
+ };
+ filterButton.onkeydown=e=>{
+  if(['ArrowDown','ArrowUp'].includes(e.key)){
+   e.preventDefault();
+   filterMenu.showPopover();
+  }
+ };
+ filterMenu.onkeydown=e=>{
+  if(e.key==='Tab'){
+   filterMenu.hidePopover();
+   filterButton.focus();
+   return;
+  }
+  const items=Array.from(filterMenu.children),i=items.indexOf(document.activeElement);
+  const next={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:items.length-1}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();
+  items[(next+items.length)%items.length].focus();
+ };
+ const dismissFilter=()=>filterMenu.hidePopover();
+ window.addEventListener('resize',dismissFilter);
+ picker.addEventListener('scroll',dismissFilter);
+ picker.addEventListener('close',dismissFilter);
+}
+const filmLabel=film=>film.number?'Episode '+film.number+' · '+film.title:film.title;
+let currentFilm=null, coverQuery='', coverScroll=0;
+const covers=films.map(film=>{
+ const card=document.createElement('button');
+ const kind=film.series?'Series':'Film';
+ const planet=byID.get(film.cover).dataset.world;
+ card.className='filmCover';
+ card.style.setProperty('--accent',film.accent);
+ card.style.setProperty('--preview','url(previews/'+film.cover+'.jpg)');
+ card.dataset.search=normalizeName(filmLabel(film));
+ const count=film.ids.length+(film.ids.length===1?' world':' worlds');
+ card.setAttribute('aria-label',filmLabel(film)+', '+kind+', '+planet+', '+count);
+ card.innerHTML='<span aria-hidden="true">'+(film.number?'<em>'+film.number+'</em>':'<strong>'+kind+'</strong>')+'</span>'+
+  '<b>'+film.title+'</b><small>'+planet+' · '+count+'</small>';
+ card.onclick=()=>{
+  coverQuery=searchWorlds.value;
+  coverScroll=movieGrid.scrollTop;
+  currentFilm=film;
+  searchWorlds.value='';
+  orderWorlds();
+  backToMovies.focus();
+ };
+ return card;
+});
+backToMovies.onclick=()=>{
+ const previous=covers[films.indexOf(currentFilm)];
+ currentFilm=null;
+ searchWorlds.value=coverQuery;
+ orderWorlds();
+ movieGrid.scrollTop=coverScroll;
+ previous.focus({preventScroll:true});
+};
+function browsingFilms(){return activeTab.id==='byMovie'&&!currentFilm}
+const browseTabs=Array.from(picker.querySelectorAll('[role=tab]'));
+let activeTab=browseTabs[0];
 for(const tab of browseTabs){
  tab.onclick=()=>{
-  if(tab.getAttribute('aria-selected')==='true')return;
-  allPlanets=tab.id==='allPlanets';
+  if(tab===activeTab)return;
+  if(activeTab.id==='byMovie'||tab.id==='byMovie')searchWorlds.value='';
+  activeTab=tab;
   for(const item of browseTabs){
    item.tabIndex=item===tab?0:-1;
    item.setAttribute('aria-selected',item===tab);
+   document.getElementById(item.getAttribute('aria-controls')).hidden=item!==tab;
   }
-  grid.hidden=allPlanets;
-  planetGrid.hidden=!allPlanets;
-  collection.querySelector('[value=az]').textContent=allPlanets?'Worlds A–Z':'A–Z by group';
-  collection.querySelector('[value=all]').textContent=allPlanets?'All worlds':'All themes';
+  currentFilm=null;
+  collection.hidden=tab.id==='byMovie';
+  collection.querySelector('[value=az]').textContent=tab.id==='allPlanets'?'Worlds A–Z':'A–Z by group';
+  collection.querySelector('[value=all]').textContent=tab.id==='allPlanets'?'All worlds':'All themes';
   orderWorlds();
  };
  tab.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
   e.preventDefault();
-  const next=e.key==='Home'?0:e.key==='End'?1:1-browseTabs.indexOf(tab);
+  const n=browseTabs.length;
+  const index=browseTabs.indexOf(tab)+(e.key==='ArrowLeft'?-1:1);
+  const next=e.key==='Home'?0:e.key==='End'?n-1:(index+n)%n;
   browseTabs[next].focus();
   browseTabs[next].click();
  };
 }
 
+
 function filterWorlds(){
- const limit=allPlanets?worldCount:themes.length;
+ syncFilter();
+ const movie=activeTab.id==='byMovie';
+ const inFormat=film=>formatFilter.value==='all'||(formatFilter.value==='series')===Boolean(film.series);
+ const limit=browsingFilms()?films.filter(inFormat).length:movie?currentFilm.ids.length:activeTab.id==='allPlanets'?worldCount:themes.length;
  const q=normalizeName(searchWorlds.value),group=collection.value;
+ const trilogy=trilogyWorlds[group];
  const filtering=!!q||group!=='all';
  let count=0;
  choices.forEach((button,index)=>{
-  const allowed=group==='sequel'?themes[index][11]==='sequel':
-   group==='new'?index>=initialCount&&index<worldCount:
-   group==='classic'?index<initialCount:true;
-  button.hidden=index>=limit||!allowed||!button.dataset.search.includes(q);
+  const allowed=!trilogy||trilogy.has(button.dataset.choice);
+  const eligible=movie?currentFilm?.ids.includes(button.dataset.choice):index<limit&&allowed;
+  button.hidden=!eligible||!button.dataset.search.includes(q);
   if(!button.hidden)count++;
  });
+ if(browsingFilms()){
+  const exactNumber=formatFilter.value!=='series'&&films.some(f=>f.number&&normalizeName(f.number)===q);
+  covers.forEach((card,i)=>{
+   const film=films[i];
+   const matches=exactNumber?normalizeName(film.number)===q:
+    card.dataset.search.includes(q)||film.ids.some(id=>byID.get(id).dataset.search.includes(q));
+   card.hidden=!inFormat(film)||!matches;
+   if(!card.hidden)count++;
+  });
+ }
  $('#sides').hidden=!$('#sides button:not([hidden])');
  $('#themeCount').textContent=count===limit?String(count):count+' / '+limit;
  $('#no-worlds').hidden=count!==0;
- $('#surprise').disabled=!choices.some(b=>!b.hidden&&b.getAttribute('aria-pressed')!=='true');
+ $('#noMatches').textContent=browsingFilms()?'No matching titles.':'No matching themes.';
+ $('#resetWorlds').textContent=browsingFilms()?'Show all titles':movie?'Show all worlds':'Show all themes';
+ $('#surprise').disabled=browsingFilms()?count===0:!choices.some(b=>!b.hidden&&b.getAttribute('aria-pressed')!=='true');
  for(const folder of Object.values(folders)){
   const total=folder.querySelectorAll('button:not([hidden])').length;
   folder.hidden=total===0;
@@ -228,11 +430,29 @@ function filterWorlds(){
  }
  grid.scrollTop=0;
  planetGrid.scrollTop=0;
+ movieGrid.scrollTop=0;
 }
 function orderWorlds(){
  const list=choices.slice(0,worldCount);
+ $('#movieTrail').hidden=!currentFilm;
+ formatFilter.hidden=!browsingFilms();
+ const prompt=browsingFilms()?'Search titles or worlds…':'Search worlds or themes…';
+ searchWorlds.placeholder=prompt;
+ searchWorlds.setAttribute('aria-label',prompt.replace('…',''));
+ if(activeTab.id==='byMovie'){
+  movieGrid.classList.toggle('covers',!currentFilm);
+  if(currentFilm){
+   $('#filmTitle').textContent=filmLabel(currentFilm);
+   $('#filmTitle').style.color=currentFilm.accent;
+   const cards=currentFilm.ids.map(id=>byID.get(id));
+   for(const card of cards)card.querySelector('img').loading='eager';
+   movieGrid.replaceChildren(...cards);
+  }else movieGrid.replaceChildren(...covers);
+  filterWorlds();
+  return;
+ }
  if(collection.value==='az')list.sort((a,b)=>a.dataset.world.localeCompare(b.dataset.world));
- if(allPlanets)planetGrid.replaceChildren(...list);
+ if(activeTab.id==='allPlanets')planetGrid.replaceChildren(...list);
  else for(const [key,folder] of Object.entries(folders)){
   folder.querySelector('.options').replaceChildren(...list.filter(b=>b.dataset.group===key));
  }
@@ -247,17 +467,20 @@ searchWorlds.oninput=filterWorlds;
 searchWorlds.onkeydown=e=>{
  if(e.key==='Enter'&&!e.isComposing){
   e.preventDefault();
+  if(browsingFilms()){covers.find(b=>!b.hidden)?.click();return}
   const exact=choices.find(b=>!b.hidden&&normalizeName(b.dataset.world||b.querySelector('b').textContent)===normalizeName(searchWorlds.value));
   (exact||picker.querySelector('[data-choice]:not([hidden])'))?.click();
  }
 };
 collection.onchange=orderWorlds;
-$('#resetWorlds').onclick=()=>{resetWorlds();searchWorlds.focus()};
+$('#resetWorlds').onclick=()=>{if(browsingFilms())formatFilter.value='all';resetWorlds();searchWorlds.focus()};
 $('#surprise').onclick=()=>{
- const pool=choices.filter(b=>!b.hidden&&b.getAttribute('aria-pressed')!=='true');
+ const pool=browsingFilms()?covers.filter(b=>!b.hidden):choices.filter(b=>!b.hidden&&b.getAttribute('aria-pressed')!=='true');
  if(pool.length)pool[Math.floor(Math.random()*pool.length)].click();
 };
 $('#themes').onclick=()=>{
+ currentFilm=null;
+ formatFilter.value='all';
  resetWorlds();
  picker.showModal();
 };
@@ -475,3 +698,17 @@ function practice(mode){
  next();
 }
 practice(0);translate();addEventListener('hashchange',route);route();
+
+
+const playlist=$('#playlist');
+const playlistKey='holovesper.playlistTipSeen';
+playlist.onclose=()=>{
+ try{localStorage.setItem(playlistKey,'yes')}catch{}
+};
+$('#playlistAgain').onclick=()=>{
+ $('#instructions').close();
+ playlist.showModal();
+};
+try{
+ if(!localStorage.getItem(playlistKey)&&(!location.hash||location.hash==='#translator'))playlist.showModal();
+}catch{}
