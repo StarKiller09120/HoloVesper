@@ -251,6 +251,11 @@ body:has(#picker[open]){overflow:hidden}
 #planetGrid:empty{padding:0}
 @media(max-height:600px){#picker[open]:has(#byAlignment[aria-selected=true]){display:block;overflow:auto}#groups{overflow:visible}}
 
+.header-actions{display:contents}
+@media(min-width:781px){
+ /* Match the 10px inset of the 22px help icon in its 42px button. */
+ .header-actions{display:flex;align-items:center;gap:14px}
+}
 .resources{position:relative;display:flex;align-items:center;gap:4px}
 .resources button{min-width:42px;min-height:42px;border-radius:var(--radius)}
 #guide{gap:7px;padding-inline:8px}
